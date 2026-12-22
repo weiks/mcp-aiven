@@ -217,6 +217,49 @@ describe('managed-agents manifest', () => {
     expect(rootShape(managedAgentsTool('aiven_managed_agents_agent_list'))['search']).toBeDefined();
   });
 
+  it('returns compact integration tools without descriptions', async () => {
+    const { client } = mockClient({
+      integrations: [
+        {
+          catalog_type: 'ahrefs',
+          integration_name: 'ahrefs',
+          label: 'Ahrefs',
+          status: 'connected',
+          status_detail: null,
+          tools: [
+            {
+              id: 'ahrefs_batch-analysis',
+              name: 'ahrefs_batch-analysis',
+              display_name: 'Batch-Analysis',
+              description: 'Compares SEO metrics across multiple URLs.',
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = await managedAgentsTool(
+      'aiven_managed_agents_environment_integration_list',
+      client
+    ).handler({
+      organization_id: 'org1',
+      project: 'proj',
+      environment: 'managed-agents-abc',
+    });
+
+    expect(parseResult(result)).toEqual({
+      integrations: [
+        {
+          integration_name: 'ahrefs',
+          label: 'Ahrefs',
+          status: 'connected',
+          status_detail: null,
+          tools: [{ id: 'ahrefs_batch-analysis', name: 'ahrefs_batch-analysis' }],
+        },
+      ],
+    });
+  });
+
   it('redacts service_uri on environment responses', () => {
     const redacted = redactSensitiveData({
       environments: [

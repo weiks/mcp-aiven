@@ -181,7 +181,7 @@ tools:
     readOnly: true
     append_list_picker_hint: true
     description: |
-      List MCP integrations already connected to a managed-agent environment, including discovered tools. Use `tools[].id` as `tool_ids` when creating or updating an agent.
+      List MCP integrations already connected to a managed-agent environment. Each integration includes `tools` with `id` and `name`. Use `tools[].id` as `tool_ids` when creating or updating an agent.
 
       Take `environment` from `aiven_managed_agents_environment_list`. This tool does not return integration tokens.
 

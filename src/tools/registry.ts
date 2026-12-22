@@ -26,6 +26,7 @@ import { serviceTypeConfigOverrides } from './service-type-shape.js';
 import { plansConfigOverrides } from './plans-shape.js';
 import { integrationConfigOverrides } from './integrations/overrides.js';
 import { serviceGetConfigOverrides } from './service-get-shape.js';
+import { managedAgentsConfigOverrides } from './managed-agents-shape.js';
 import { createRequire } from 'node:module';
 import { TOOL_LIST_PICKER_SUFFIX } from '../prompts.js';
 
@@ -207,6 +208,7 @@ export function loadApiTools(client: AivenClient): ToolDefinition[] {
         ...integrationConfigOverrides(entry.name, inputSchema, client),
         ...serviceGetConfigOverrides(entry.name),
         ...plansConfigOverrides(entry.name, inputSchema),
+        ...managedAgentsConfigOverrides(entry.name),
       },
       client
     );
