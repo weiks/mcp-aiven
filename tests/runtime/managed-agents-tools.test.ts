@@ -34,11 +34,12 @@ const ALL_TOOLS = [...READ_TOOLS, ...WRITE_TOOLS].sort();
 function mockClient(data: unknown = { ok: true }): {
   client: AivenClient;
   request: ReturnType<typeof vi.fn>;
+  get: ReturnType<typeof vi.fn>;
 } {
   const request = vi.fn().mockResolvedValue(data);
   const get = vi.fn().mockResolvedValue(data);
   const client = { get, post: request, put: request, delete: request, patch: request, request };
-  return { client: client as unknown as AivenClient, request };
+  return { client: client as unknown as AivenClient, request, get };
 }
 
 function managedAgentsTools(client: AivenClient = mockClient().client): ToolDefinition[] {
@@ -129,8 +130,32 @@ describe('managed-agents manifest', () => {
       { message: 'hello', stream: false },
       expect.objectContaining({
         toolName: 'aiven_managed_agents_message_send',
+        timeout: 120000,
       })
     );
+    expect(
+      rootShape(managedAgentsTool('aiven_managed_agents_message_send'))['timeout']
+    ).toBeUndefined();
+  });
+
+  it('keeps the default timeout on other managed-agents tools', async () => {
+    const { client, request, get } = mockClient({ id: 'agent1', name: 'pricing-agent' });
+
+    await managedAgentsTool('aiven_managed_agents_agent_get', client).handler({
+      organization_id: 'org1',
+      project: 'proj',
+      agent_id: 'agent1',
+    });
+
+    expect(request).not.toHaveBeenCalled();
+    expect(get).toHaveBeenCalledWith(
+      '/organization/org1/project/proj/managed-agents/agent/agent1',
+      expect.objectContaining({
+        toolName: 'aiven_managed_agents_agent_get',
+      })
+    );
+    expect(get.mock.calls[0]?.[1]).not.toHaveProperty('timeout', 120000);
+    expect((get.mock.calls[0]?.[1] as { timeout?: number } | undefined)?.timeout).toBeUndefined();
   });
 
   it('requires environment when connecting Aiven to an agent', () => {

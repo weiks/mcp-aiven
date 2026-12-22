@@ -181,6 +181,8 @@ export interface ApiToolConfig {
   inputSchema: z.ZodType;
   annotations: ToolAnnotations;
   defaults?: Record<string, unknown> | undefined;
+  /** Per-request HTTP timeout in milliseconds. Omit to use the client default of 30 seconds. */
+  timeout?: number | undefined;
   /** Send the non-path params as an object under this key. `defaults` stay at the top level. */
   bodyKey?: string | undefined;
   responseFilter?: ResponseFilterConfig | undefined;

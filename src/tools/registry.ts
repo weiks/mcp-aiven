@@ -42,6 +42,7 @@ interface ManifestEntry {
   destructive?: boolean;
   openWorld?: boolean;
   defaults?: Record<string, unknown>;
+  timeout?: number;
   body_key?: string;
   response_filter?: ResponseFilterConfig;
 }
@@ -197,6 +198,7 @@ export function loadApiTools(client: AivenClient): ToolDefinition[] {
           entry.openWorld
         ),
         defaults: entry.defaults,
+        timeout: entry.timeout,
         bodyKey: entry.body_key,
         responseFilter: entry.response_filter,
         // Metrics responses are too large to return whole; the overrides add overview/detail

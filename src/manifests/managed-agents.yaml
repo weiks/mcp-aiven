@@ -136,6 +136,7 @@ tools:
     destructive: true
     defaults:
       stream: false
+    timeout: 120000
     manual_schema:
       type: object
       properties:
