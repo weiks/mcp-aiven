@@ -72,7 +72,7 @@ tools:
     description: |
       Create an agent in the project's managed-agent environment. The environment must already exist and be `running`. If it is missing or still deploying, tell the user and ask them to tell you when to check the status. Do NOT poll.
 
-      Take `model` from `aiven_managed_agents_environment_model_list` (`handle`). Optional `tool_ids` come from `tools[].id` on `aiven_managed_agents_environment_integration_list`. To attach Aiven tools, use `aiven_managed_agents_agent_aiven_connect` after the agent exists.
+      Always call `aiven_managed_agents_environment_model_list` before creating an agent, and set `model` to one of the returned `handle` values. Do not guess a model and do not ask the user to invent one. Optional `tool_ids` come from `tools[].id` on `aiven_managed_agents_environment_integration_list`. To attach Aiven tools, use `aiven_managed_agents_agent_aiven_connect` after the agent exists.
 
       To connect Slack, GitHub, or another third-party integration, tell the user to open Aiven Console, go to the project, then Agents. Do not ask the user to paste an integration token into chat.
 
@@ -94,7 +94,7 @@ tools:
     description: |
       Update an agent. Send only the fields to change: `name`, `model`, `system_instructions`, and/or `tool_ids`.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. Take `model` from `aiven_managed_agents_environment_model_list`. Take `tool_ids` from `tools[].id` on `aiven_managed_agents_environment_integration_list`. Passing `tool_ids` replaces the attached tool set.
+      Take `agent_id` from `aiven_managed_agents_agent_list`. If changing `model`, always call `aiven_managed_agents_environment_model_list` first and set `model` to one of the returned `handle` values. Do not guess a model and do not ask the user to invent one. Take `tool_ids` from `tools[].id` on `aiven_managed_agents_environment_integration_list`. Passing `tool_ids` replaces the attached tool set.
 
       To connect Slack, GitHub, or another third-party integration, tell the user to open Aiven Console, go to the project, then Agents. Do not ask the user to paste an integration token into chat.
 

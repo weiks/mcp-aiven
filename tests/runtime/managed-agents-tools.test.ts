@@ -199,6 +199,15 @@ describe('managed-agents manifest', () => {
     ).toMatch(/when to check the status/);
   });
 
+  it('tells the model to list environment models before create or a model change', () => {
+    expect(managedAgentsTool('aiven_managed_agents_agent_create').definition.description).toMatch(
+      /Always call `aiven_managed_agents_environment_model_list` before creating an agent/
+    );
+    expect(managedAgentsTool('aiven_managed_agents_agent_update').definition.description).toMatch(
+      /If changing `model`, always call `aiven_managed_agents_environment_model_list` first/
+    );
+  });
+
   it('does not repeat the project-list lookup in every tool description', () => {
     for (const tool of managedAgentsTools()) {
       expect(tool.definition.description, tool.name).not.toMatch(/aiven_project_list/);
