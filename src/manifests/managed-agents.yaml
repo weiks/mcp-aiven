@@ -14,8 +14,6 @@ tools:
     description: |
       List managed-agent environments in a project. A project has at most one environment. Use the environment `name` with the other managed-agents tools.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
       If the list is empty, create an environment with `aiven_managed_agents_environment_create` and wait until `aiven_managed_agents_environment_get` reports `status` `running`.
 
   - name: aiven_managed_agents_environment_create
@@ -30,8 +28,6 @@ tools:
 
       Creation is asynchronous. The response starts as `deploying`. Poll `aiven_managed_agents_environment_get` until `status` is `running` before creating agents.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_environment_get
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/environment/{environment}
@@ -40,7 +36,7 @@ tools:
     description: |
       Get a managed-agent environment's deployment status. Take `environment` from `aiven_managed_agents_environment_list` or from the create response.
 
-      Wait until `status` is `running` before creating agents or sending messages. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Wait until `status` is `running` before creating agents or sending messages.
 
   - name: aiven_managed_agents_environment_model_list
     method: GET
@@ -51,7 +47,7 @@ tools:
     description: |
       List the LLM models available in a managed-agent environment. Use a model's `handle` as `model` when creating or updating an agent.
 
-      Take `environment` from `aiven_managed_agents_environment_list`. The environment must be `running`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `environment` from `aiven_managed_agents_environment_list`. The environment must be `running`.
 
   - name: aiven_managed_agents_agent_list
     method: GET
@@ -59,10 +55,14 @@ tools:
     category: managed-agents
     readOnly: true
     append_list_picker_hint: true
+    response_filter:
+      key: agents
+      fields: [id, name, model, created_at]
+      search_fields: [name, model]
     description: |
       List agents in the project's managed-agent environment. Agents whose Aiven permissions exceed the caller's own project access are hidden.
 
-      Use an agent's `id` as `agent_id` with the other agent tools. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      This tool returns `agents`: an array with `id`, `name`, `model`, and `created_at`. Use an agent's `id` as `agent_id` with the other agent tools. For attached tools, call `aiven_managed_agents_agent_get`.
 
   - name: aiven_managed_agents_agent_create
     method: POST
@@ -76,8 +76,6 @@ tools:
 
       To connect Slack, GitHub, or another third-party integration, tell the user to open Aiven Console, go to the project, then Agents. Do not ask the user to paste an integration token into chat.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_agent_get
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/agent/{agent_id}
@@ -86,7 +84,7 @@ tools:
     description: |
       Get an agent's configuration, including model, system instructions, and attached tools. Returns 404 when the agent's Aiven permissions exceed the caller's own project access.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`.
 
   - name: aiven_managed_agents_agent_update
     method: PATCH
@@ -100,8 +98,6 @@ tools:
 
       To connect Slack, GitHub, or another third-party integration, tell the user to open Aiven Console, go to the project, then Agents. Do not ask the user to paste an integration token into chat.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_session_list
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/agent/{agent_id}/session
@@ -111,7 +107,7 @@ tools:
     description: |
       List an agent's conversation sessions. Use a session `id` as `session_id` when listing or sending messages.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. Optional `limit` caps how many sessions are returned. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`. Optional `limit` caps how many sessions are returned.
 
   - name: aiven_managed_agents_session_create
     method: POST
@@ -121,7 +117,7 @@ tools:
     description: |
       Create a conversation session for an agent. Use the returned session `id` as `session_id` when sending or listing messages.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`.
 
   - name: aiven_managed_agents_message_list
     method: GET
@@ -131,7 +127,7 @@ tools:
     description: |
       List messages in an agent session, including user, assistant, and tool messages.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list` and `session_id` from `aiven_managed_agents_session_list` or `aiven_managed_agents_session_create`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list` and `session_id` from `aiven_managed_agents_session_list` or `aiven_managed_agents_session_create`.
 
   - name: aiven_managed_agents_message_send
     method: POST
@@ -165,8 +161,6 @@ tools:
 
       Take `agent_id` from `aiven_managed_agents_agent_list`. Create a session with `aiven_managed_agents_session_create` if you do not already have a `session_id`. Agent turns can take longer than other tools; wait for this call to finish.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_integration_catalog
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/integration/catalog
@@ -179,8 +173,6 @@ tools:
       Connecting a third-party integration is not available through MCP. Tell the user to open Aiven Console, go to the project, then Agents, and connect the integration there. Do not ask the user to paste an integration token into chat.
 
       After the user connects an integration in Console, use `aiven_managed_agents_environment_integration_list` to see connected integrations and tool IDs. To give an agent Aiven tools, use `aiven_managed_agents_agent_aiven_connect` instead.
-
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
 
   - name: aiven_managed_agents_environment_integration_list
     method: GET
@@ -195,8 +187,6 @@ tools:
 
       Connecting a third-party integration is not available through MCP. Tell the user to open Aiven Console, go to the project, then Agents. Do not ask the user to paste an integration token into chat.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_aiven_tier_list
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/integration/aiven/tier
@@ -206,8 +196,6 @@ tools:
     description: |
       List the Aiven access tiers and tool groups offered when connecting Aiven to an agent. Use a grantable tier `name` as `tier`, and tool group `key` values as `tool_categories`, with `aiven_managed_agents_agent_aiven_connect`.
 
-      `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
-
   - name: aiven_managed_agents_agent_aiven_get
     method: GET
     path: /organization/{organization_id}/project/{project}/managed-agents/agent/{agent_id}/integration/aiven
@@ -216,7 +204,7 @@ tools:
     description: |
       Report whether Aiven is connected to an agent, and the current access tier and tool groups.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. Optional `environment` asserts the project's environment name from `aiven_managed_agents_environment_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`. Optional `environment` asserts the project's environment name from `aiven_managed_agents_environment_list`.
 
   - name: aiven_managed_agents_agent_aiven_connect
     method: POST
@@ -228,7 +216,7 @@ tools:
 
       Required `environment` is the environment `name` from `aiven_managed_agents_environment_list`. Take `tier` and optional `tool_categories` from `aiven_managed_agents_aiven_tier_list`. Omit `tool_categories` or pass an empty list to attach every group.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`.
 
   - name: aiven_managed_agents_schedule_create
     method: POST
@@ -240,7 +228,7 @@ tools:
 
       Keep the returned schedule `id`. Listing, getting, and deleting schedules is not available through MCP. To inspect or remove a schedule, tell the user to open Aiven Console, go to the project, then Agents. `aiven_managed_agents_schedule_update` can change a schedule when you already have its `id`.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`.
 
   - name: aiven_managed_agents_schedule_update
     method: PATCH
@@ -252,4 +240,4 @@ tools:
 
       `schedule_id` must already be known, for example from `aiven_managed_agents_schedule_create`. Listing, getting, and deleting schedules is not available through MCP. To inspect or remove a schedule, tell the user to open Aiven Console, go to the project, then Agents.
 
-      Take `agent_id` from `aiven_managed_agents_agent_list`. `organization_id` is the `organization_id` of the project from `aiven_project_list`. These endpoints are experimental and may change.
+      Take `agent_id` from `aiven_managed_agents_agent_list`.

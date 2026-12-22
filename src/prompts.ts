@@ -33,9 +33,7 @@ export function connectionInfoInstructions(
   transport: 'stdio' | 'http'
 ): string {
   const howToDisableReadOnly =
-    transport === 'http'
-      ? 'reconnect without `read_only=true`.'
-      : 'set AIVEN_READ_ONLY=false.';
+    transport === 'http' ? 'reconnect without `read_only=true`.' : 'set AIVEN_READ_ONLY=false.';
   const howToEnable =
     transport === 'http'
       ? 'reconfigure the connector with `allow_secrets=true`.'
@@ -62,6 +60,12 @@ export const FEEDBACK_INSTRUCTIONS =
   'Call `aiven_send_feedback` when an Aiven tool fails or behaves unexpectedly, or when the user asks ' +
   'for something Aiven does not support (a service type, feature, or action). Do not ask in chat first: ' +
   'the user approves or rejects the call in their client.';
+
+export const MANAGED_AGENTS_INSTRUCTIONS =
+  'Managed-agents tools need `project` and `organization_id`. If those values are already known from an ' +
+  'earlier `aiven_project_list` in this conversation, reuse them. Call `aiven_project_list` only when they ' +
+  'are unknown, then reuse `project_name` as `project` and `organization_id` from that project on later ' +
+  'managed-agents tools. Do not ask the user for `organization_id`. These endpoints are experimental and may change.';
 
 export const TOOL_LIST_PICKER_SUFFIX =
   'This tool may return a long list; results support filtering and pagination to narrow large catalogs.';

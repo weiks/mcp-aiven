@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readOnlyInstructions } from '../../src/prompts.js';
+import { MANAGED_AGENTS_INSTRUCTIONS, readOnlyInstructions } from '../../src/prompts.js';
 
 describe('readOnlyInstructions', () => {
   describe('without a write allowlist', () => {
@@ -36,7 +36,10 @@ describe('readOnlyInstructions', () => {
     });
 
     it('lists multiple allowlisted tools sorted for stable output', () => {
-      const text = readOnlyInstructions('http', new Set(['aiven_service_create', 'aiven_kafka_topic_create']));
+      const text = readOnlyInstructions(
+        'http',
+        new Set(['aiven_service_create', 'aiven_kafka_topic_create'])
+      );
       expect(text).toContain('aiven_kafka_topic_create, aiven_service_create');
     });
 
@@ -44,5 +47,13 @@ describe('readOnlyInstructions', () => {
       const text = readOnlyInstructions('stdio', new Set(['aiven_service_create']));
       expect(text).toContain('AIVEN_READ_ONLY=false');
     });
+  });
+});
+
+describe('MANAGED_AGENTS_INSTRUCTIONS', () => {
+  it('tells the model to look up project and organization_id once and reuse them', () => {
+    expect(MANAGED_AGENTS_INSTRUCTIONS).toContain('aiven_project_list');
+    expect(MANAGED_AGENTS_INSTRUCTIONS).toContain('reuse them');
+    expect(MANAGED_AGENTS_INSTRUCTIONS).toContain('organization_id');
   });
 });

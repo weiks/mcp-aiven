@@ -4,6 +4,7 @@ import { loadApiTools } from '../../src/tools/registry.js';
 import { ServiceCategory, type ToolDefinition } from '../../src/types.js';
 import type { AivenClient } from '../../src/client.js';
 import { redactSensitiveData, REDACTED_PLACEHOLDER } from '../../src/security.js';
+import { unwrapUntrustedResponse } from '../../src/untrusted.js';
 
 const READ_TOOLS = [
   'aiven_managed_agents_environment_list',
@@ -55,6 +56,12 @@ function rootShape(tool: ToolDefinition): z.ZodRawShape {
   if (!(schema instanceof z.ZodObject))
     throw new Error(`${tool.name} root schema is not an object`);
   return (schema as z.AnyZodObject).shape;
+}
+
+function parseResult(result: { content: Array<{ type: string; text?: string }> }): unknown {
+  const first = result.content[0];
+  const text = first?.type === 'text' ? (first.text ?? '') : '';
+  return JSON.parse(unwrapUntrustedResponse(text));
 }
 
 describe('managed-agents manifest', () => {
@@ -146,6 +153,12 @@ describe('managed-agents manifest', () => {
     ).toBe(false);
   });
 
+  it('does not repeat the project-list lookup in every tool description', () => {
+    for (const tool of managedAgentsTools()) {
+      expect(tool.definition.description, tool.name).not.toMatch(/aiven_project_list/);
+    }
+  });
+
   it('points third-party connect requests at Console', () => {
     for (const name of [
       'aiven_managed_agents_integration_catalog',
@@ -169,6 +182,39 @@ describe('managed-agents manifest', () => {
         /Listing, getting, and deleting schedules is not available through MCP/
       );
     }
+  });
+
+  it('returns a compact agent list without attached tools', async () => {
+    const { client } = mockClient({
+      agents: [
+        {
+          id: 'agent-1',
+          name: 'pricing-agent',
+          model: 'gemini',
+          created_at: '2026-01-01T00:00:00Z',
+          tools: [{ id: 'tool-1', name: 'aiven_project_list', description: 'List projects' }],
+        },
+      ],
+    });
+
+    const result = await managedAgentsTool('aiven_managed_agents_agent_list', client).handler({
+      organization_id: 'org1',
+      project: 'proj',
+    });
+
+    expect(parseResult(result)).toEqual({
+      showing: 1,
+      total: 1,
+      agents: [
+        {
+          id: 'agent-1',
+          name: 'pricing-agent',
+          model: 'gemini',
+          created_at: '2026-01-01T00:00:00Z',
+        },
+      ],
+    });
+    expect(rootShape(managedAgentsTool('aiven_managed_agents_agent_list'))['search']).toBeDefined();
   });
 
   it('redacts service_uri on environment responses', () => {
