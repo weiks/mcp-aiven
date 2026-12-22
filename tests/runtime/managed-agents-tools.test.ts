@@ -285,6 +285,42 @@ describe('managed-agents manifest', () => {
     });
   });
 
+  it('returns a compact integration catalog', async () => {
+    const { client, get } = mockClient({
+      integrations: [
+        {
+          name: 'slack',
+          label: 'Slack',
+          description: 'Send messages, manage channels',
+          mcp_url: 'https://mcp.slack.com/mcp',
+          command: 'npx -y slack-mcp-server@latest --transport stdio',
+          auth_type: 'bearer',
+          token_required: true,
+          fields: [{ name: 'token', label: 'Slack Bot Token', type: 'password' }],
+        },
+      ],
+    });
+
+    const result = await managedAgentsTool(
+      'aiven_managed_agents_integration_catalog',
+      client
+    ).handler({
+      organization_id: 'org1',
+      project: 'proj',
+    });
+
+    expect(get).toHaveBeenCalled();
+    expect(parseResult(result)).toEqual({
+      integrations: [
+        {
+          name: 'slack',
+          label: 'Slack',
+          description: 'Send messages, manage channels',
+        },
+      ],
+    });
+  });
+
   it('redacts service_uri on environment responses', () => {
     const redacted = redactSensitiveData({
       environments: [

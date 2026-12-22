@@ -168,6 +168,9 @@ tools:
     category: managed-agents
     readOnly: true
     append_list_picker_hint: true
+    response_filter:
+      key: integrations
+      fields: [name, label, description]
     description: |
       List MCP integrations that can be connected to a managed-agent environment, such as Slack or GitHub.
 
