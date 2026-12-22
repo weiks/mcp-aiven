@@ -14,7 +14,7 @@ tools:
     description: |
       List managed-agent environments in a project. A project has at most one environment. Use the environment `name` with the other managed-agents tools.
 
-      If the list is empty, create an environment with `aiven_managed_agents_environment_create` and wait until `aiven_managed_agents_environment_get` reports `status` `running`.
+      If the list is empty, create an environment with `aiven_managed_agents_environment_create`. If an environment exists and `status` is not `running`, tell the user it is deploying (takes a few minutes) and ask them to tell you when to check the status. Do NOT poll `aiven_managed_agents_environment_get` in a loop. Agents can be created once `status` is `running`.
 
   - name: aiven_managed_agents_environment_create
     method: POST
@@ -26,7 +26,7 @@ tools:
 
       Include `project_vpc_id` only when the environment should run in a VPC. Take the VPC ID from `aiven_project_vpc_list`.
 
-      Creation is asynchronous. The response starts as `deploying`. Poll `aiven_managed_agents_environment_get` until `status` is `running` before creating agents.
+      Creation is asynchronous. The response starts as `deploying`. After creation, tell the user the environment is deploying (takes a few minutes) and that agents can be created once `status` is `running`. Ask them to tell you when to check the status. Do NOT poll `aiven_managed_agents_environment_get` in a loop.
 
   - name: aiven_managed_agents_environment_get
     method: GET
@@ -36,7 +36,7 @@ tools:
     description: |
       Get a managed-agent environment's deployment status. Take `environment` from `aiven_managed_agents_environment_list` or from the create response.
 
-      Wait until `status` is `running` before creating agents or sending messages.
+      If `status` is not `running`, report it to the user and stop. Do NOT poll or call this tool again in a loop. Let the user decide when to re-check. Agents can be created and messages sent once `status` is `running`.
 
   - name: aiven_managed_agents_environment_model_list
     method: GET
@@ -47,7 +47,7 @@ tools:
     description: |
       List the LLM models available in a managed-agent environment. Use a model's `handle` as `model` when creating or updating an agent.
 
-      Take `environment` from `aiven_managed_agents_environment_list`. The environment must be `running`.
+      Take `environment` from `aiven_managed_agents_environment_list`. The environment must be `running`. If it is still deploying, tell the user and ask them to tell you when to check the status. Do NOT poll.
 
   - name: aiven_managed_agents_agent_list
     method: GET
@@ -70,7 +70,7 @@ tools:
     category: managed-agents
     destructive: true
     description: |
-      Create an agent in the project's managed-agent environment. The environment must already exist and be `running`.
+      Create an agent in the project's managed-agent environment. The environment must already exist and be `running`. If it is missing or still deploying, tell the user and ask them to tell you when to check the status. Do NOT poll.
 
       Take `model` from `aiven_managed_agents_environment_model_list` (`handle`). Optional `tool_ids` come from `tools[].id` on `aiven_managed_agents_environment_integration_list`. To attach Aiven tools, use `aiven_managed_agents_agent_aiven_connect` after the agent exists.
 

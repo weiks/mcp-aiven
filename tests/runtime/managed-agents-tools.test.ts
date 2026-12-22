@@ -178,6 +178,27 @@ describe('managed-agents manifest', () => {
     ).toBe(false);
   });
 
+  it('tells the model not to poll while an environment is deploying', () => {
+    for (const name of [
+      'aiven_managed_agents_environment_list',
+      'aiven_managed_agents_environment_create',
+      'aiven_managed_agents_environment_get',
+      'aiven_managed_agents_environment_model_list',
+      'aiven_managed_agents_agent_create',
+    ]) {
+      const description = managedAgentsTool(name).definition.description;
+      expect(description, name).toMatch(/Do NOT poll/);
+      expect(description, name).not.toMatch(/\bPoll `aiven_managed_agents_environment_get`/);
+    }
+
+    expect(
+      managedAgentsTool('aiven_managed_agents_environment_create').definition.description
+    ).toMatch(/takes a few minutes/);
+    expect(
+      managedAgentsTool('aiven_managed_agents_environment_create').definition.description
+    ).toMatch(/when to check the status/);
+  });
+
   it('does not repeat the project-list lookup in every tool description', () => {
     for (const tool of managedAgentsTools()) {
       expect(tool.definition.description, tool.name).not.toMatch(/aiven_project_list/);
