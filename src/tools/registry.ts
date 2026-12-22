@@ -70,6 +70,7 @@ const CATEGORY_MAP: Record<string, ServiceCategory> = {
   integrations: ServiceCategory.Integrations,
   opensearch: ServiceCategory.OpenSearch,
   context: ServiceCategory.Context,
+  'managed-agents': ServiceCategory.ManagedAgents,
 };
 
 function toCategory(cat: string): ServiceCategory {

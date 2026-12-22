@@ -10,6 +10,7 @@ export enum ServiceCategory {
   Integrations = 'integrations',
   OpenSearch = 'opensearch',
   Context = 'context',
+  ManagedAgents = 'managed-agents',
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
